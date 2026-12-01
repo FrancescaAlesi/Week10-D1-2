@@ -1,13 +1,19 @@
-import './App.css'
+import './App.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import Navigation from './components/fixedComponents/Navigation';
+import Header from './components/fixedComponents/Header';
+import Footer from './components/fixedComponents/Footer';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      
-    </>
-  )
+    <div className='d-flex flex-column min-vh-100'>
+      <Navigation />
+      <main className='flex-grow-1'>
+        <Header />
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
-export default App
+export default App;
