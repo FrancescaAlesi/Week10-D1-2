@@ -1,0 +1,7 @@
+.book-cover {
+  cursor: pointer;
+}
+
+.book-cover.selected {
+  border: 3px solid red !important;
+}
