@@ -9,6 +9,7 @@ import {
 } from "react-bootstrap";
 import fantasyBooks from "../data/fantasy.json";
 import SingleBook from "./SingleBook";
+import CommentArea from "./CommentArea";
 
 const initialFilters = {
   searchQuery: "",
@@ -16,7 +17,7 @@ const initialFilters = {
 };
 
 class Catalogo extends Component {
-  state = { filters: initialFilters, order: "title" };
+  state = { filters: initialFilters, order: "title", selectedAsin: null };
 
   handleChange = (formControl) => {
     const { name, value } = formControl.target;
@@ -28,8 +29,14 @@ class Catalogo extends Component {
     }));
   };
 
+  handleSelectBook = (asin) => {
+    this.setState((prevState) => ({
+      selectedAsin: prevState.selectedAsin === asin ? null : asin,
+    }));
+  };
+
   render() {
-    const { filters, order } = this.state;
+    const { filters, order, selectedAsin } = this.state;
 
     const filteredBooks = fantasyBooks.filter((book) => {
       const matchesTitle = book.title
@@ -50,68 +57,91 @@ class Catalogo extends Component {
 
     return (
       <Container className="my-4">
-        <Row className="g-3 mb-3">
+        <Row className="g-4">
+          {/* Colonna sinistra: Filtri e Griglia Libri */}
           <Col xs={12} md={8}>
-            <Form.Group controlId="searchQuery">
-              <Form.Label>Cerca un libro</Form.Label>
-              <Form.Control
-                type="search"
-                name="searchQuery"
-                value={filters.searchQuery}
-                onChange={this.handleChange}
-                placeholder="Titolo..."
-              />
-            </Form.Group>
-          </Col>
+            <Row className="g-3 mb-3">
+              <Col xs={12} md={8}>
+                <Form.Group controlId="searchQuery">
+                  <Form.Label>Cerca un libro</Form.Label>
+                  <Form.Control
+                    type="search"
+                    name="searchQuery"
+                    value={filters.searchQuery}
+                    onChange={this.handleChange}
+                    placeholder="Titolo..."
+                  />
+                </Form.Group>
+              </Col>
 
-          <Col xs={12} md={4}>
-            <Form.Group controlId="maxPrice">
-              <Form.Label>Prezzo massimo</Form.Label>
-              <Form.Select
-                name="maxPrice"
-                value={filters.maxPrice}
-                onChange={this.handleChange}
+              <Col xs={12} md={4}>
+                <Form.Group controlId="maxPrice">
+                  <Form.Label>Prezzo massimo</Form.Label>
+                  <Form.Select
+                    name="maxPrice"
+                    value={filters.maxPrice}
+                    onChange={this.handleChange}
+                  >
+                    <option value="all">Tutti</option>
+                    <option value="10">Fino a 10 €</option>
+                    <option value="15">Fino a 15 €</option>
+                    <option value="20">Fino a 20 €</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <ButtonGroup className="mb-3">
+              <Button
+                variant={order === "title" ? "dark" : "outline-dark"}
+                onClick={() => this.setState({ order: "title" })}
               >
-                <option value="all">Tutti</option>
-                <option value="10">Fino a 10 €</option>
-                <option value="15">Fino a 15 €</option>
-                <option value="20">Fino a 20 €</option>
-              </Form.Select>
-            </Form.Group>
+                Titolo
+              </Button>
+
+              <Button
+                variant={order === "asc" ? "dark" : "outline-dark"}
+                onClick={() => this.setState({ order: "asc" })}
+              >
+                Prezzo ↑
+              </Button>
+
+              <Button
+                variant={order === "desc" ? "dark" : "outline-dark"}
+                onClick={() => this.setState({ order: "desc" })}
+              >
+                Prezzo ↓
+              </Button>
+            </ButtonGroup>
+
+            <p className="text-muted small mb-3">
+              {orderedBooks.length} libri trovati
+            </p>
+
+            <Row className="g-3">
+              {orderedBooks.map((book) => (
+                <SingleBook
+                  key={book.asin}
+                  book={book}
+                  isSelected={selectedAsin === book.asin}
+                  onSelect={this.handleSelectBook}
+                />
+              ))}
+            </Row>
           </Col>
-        </Row>
 
-        <ButtonGroup className="mb-3">
-          <Button
-            variant={this.state.order === "title" ? "dark" : "outline-dark"}
-            onClick={() => this.setState({ order: "title" })}
-          >
-            Titolo
-          </Button>
-
-          <Button
-            variant={this.state.order === "asc" ? "dark" : "outline-dark"}
-            onClick={() => this.setState({ order: "asc" })}
-          >
-            Prezzo ↑
-          </Button>
-
-          <Button
-            variant={this.state.order === "desc" ? "dark" : "outline-dark"}
-            onClick={() => this.setState({ order: "desc" })}
-          >
-            Prezzo ↓
-          </Button>
-        </ButtonGroup>
-
-        <p className="text-muted small mb-3">
-            {orderedBooks.length} libri trovati
-        </p>
-
-        <Row className="g-3">
-          {orderedBooks.map((book) => (
-            <SingleBook key={book.asin} book={book} />
-          ))}
+          {/* Colonna destra: Sezione Recensioni sempre visibile */}
+          <Col xs={12} md={4}>
+            <div className="sticky-top pt-2">
+              {selectedAsin ? (
+                <CommentArea asin={selectedAsin} />
+              ) : (
+                <p className="text-muted">
+                  Seleziona un libro per leggerne le recensioni.
+                </p>
+              )}
+            </div>
+          </Col>
         </Row>
       </Container>
     );

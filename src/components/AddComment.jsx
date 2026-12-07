@@ -10,6 +10,12 @@ class AddComment extends Component {
     esito: null,
     isSending: false,
   };
+  
+  componentDidUpdate(prevProps) {
+    if (prevProps.asin !== this.props.asin) {
+      this.setState({ comment: { ...EMPTY }, esito: null });
+    }
+  }
 
   handleChange = (e) => {
     const { name, value } = e.target;

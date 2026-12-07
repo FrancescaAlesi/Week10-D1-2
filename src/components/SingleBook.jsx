@@ -1,6 +1,5 @@
 import { Component } from "react";
-import { Card, Col, Modal } from "react-bootstrap";
-import CommentArea from "./CommentArea";
+import { Card, Col } from "react-bootstrap";
 
 const euro = new Intl.NumberFormat("it-IT", {
   style: "currency",
@@ -8,22 +7,13 @@ const euro = new Intl.NumberFormat("it-IT", {
 });
 
 class SingleBook extends Component {
-  state = {
-    selected: false,
-  };
-
-  apri = () => this.setState({ selected: true });
-  chiudi = () => this.setState({ selected: false });
-
   render() {
-    const { book } = this.props;
+    const { book, isSelected, onSelect } = this.props;
     return (
-      <Col xs={12} sm={6} md={4} lg={3}>
+      <Col xs={12} sm={6} lg={4}>
         <Card
-          className={
-            "h-100 book-cover" + (this.state.selected ? " selected" : "")
-          }
-          onClick={this.apri}
+          className={"h-100 book-cover" + (isSelected ? " selected" : "")}
+          onClick={() => onSelect(book.asin)}
         >
           <Card.Img variant="top" src={book.img} alt={book.title} />
           <Card.Body className="d-flex flex-column justify-content-between">
@@ -31,22 +21,6 @@ class SingleBook extends Component {
             <Card.Text className="mb-0">{euro.format(book.price)}</Card.Text>
           </Card.Body>
         </Card>
-
-        <Modal
-          show={this.state.selected}
-          onHide={this.chiudi}
-          centered
-          scrollable
-        >
-          <Modal.Header closeButton>
-            <Modal.Title className="fs-5">
-              Recensioni · {book.title}
-            </Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <CommentArea asin={book.asin} />
-          </Modal.Body>
-        </Modal>
       </Col>
     );
   }
